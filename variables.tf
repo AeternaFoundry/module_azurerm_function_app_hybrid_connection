@@ -8,6 +8,11 @@ Required:
     - relay_id
 Optional:
     - send_key_name
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -16,6 +21,29 @@ EOT
     port            = number
     relay_id        = string
     send_key_name   = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.function_app_hybrid_connections : (
+        length(v.hostname) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.function_app_hybrid_connections : (
+        v.send_key_name == null || (length(v.send_key_name) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
